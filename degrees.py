@@ -1,5 +1,6 @@
 import csv
 import sys
+from collections import deque
 
 from util import Node, StackFrontier, QueueFrontier
 
@@ -93,7 +94,42 @@ def shortest_path(source, target):
     """
 
     # TODO
-    raise NotImplementedError
+    states = deque() # 存储的元素是形如(movie_id, person_id)的tuple
+    parent = {} # 同样是形如(movie_id, person_id)的tuple
+    is_check = {}
+    source_neighbors = neighbors_for_person(source)
+    for neighbor in source_neighbors:
+        if neighbor[1] == target:
+            return [neighbor]
+        states.append(neighbor)
+        parent[neighbor] = (source, 0)
+        is_check[neighbor[1]] = True
+
+    flag = False
+    while states:
+        state = states.popleft()
+        neighbors = neighbors_for_person(state[1])
+        for state_neighbor in neighbors:
+            if state_neighbor[1] not in is_check:
+                if state_neighbor[1] == target:
+                    target_state = state_neighbor
+                    flag =True
+                    parent[state_neighbor] = state
+                    states.clear()
+                    break;
+                else:
+                    states.append(state_neighbor)
+                
+    if not flag:
+        return None
+    ans = []
+    while target_state != (source, 0):
+        ans.append(target_state)
+        target_state = parent[target_state]
+    ans.reverse()
+    return ans
+
+    # raise NotImplementedError
 
 
 def person_id_for_name(name):
